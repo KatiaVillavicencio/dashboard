@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Gestión Reputacional MML</title>
+    <style>
+        :root {
+            --bg-general: #F8F8F8;
+            --bg-card: #FFFFFF;
+            --accent: #F5C518;
+            --status-alerta: #E63329;
+            --status-seguimiento: #F5C518;
+            --status-cumplido: #2E8B3A;
+            --info-secundario: #1B4F9B;
+            --text-principal: #1A1A1A;
+            --text-secundario: #666666;
+            --shadow: 0 2px 8px rgba(0,0,0,0.08);
+            --radius: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg-general);
+            color: var(--text-principal);
+            padding: 24px;
+            line-height: 1.4;
+        }
+
+        header {
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .title-group h1 {
+            font-size: 1.75rem;
+            color: var(--text-principal);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .title-group p {
+            color: var(--text-secundario);
+            font-size: 0.9rem;
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .filter-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-secundario);
+        }
+
+        .filter-select {
+            padding: 8px 16px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            border: none;
+            border-radius: var(--radius);
+            background-color: var(--bg-card);
+            box-shadow: var(--shadow);
+            color: var(--text-principal);
+            cursor: pointer;
+            outline: none;
+        }
+
+        .section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-secundario);
+            margin-bottom: 12px;
+            margin-top: 8px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .kpi-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--text-secundario);
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-principal);
+            line-height: 1.1;
+        }
+
+        .kpi-meta {
+            font-size: 0.8rem;
+            color: var(--text-secundario);
+            margin-top: 6px;
+        }
+
+        .main-content {
+            background-color: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-secundario);
+            padding: 12px 16px;
+            border-bottom: 2px solid var(--bg-general);
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+
+        th:hover {
+            color: var(--info-secundario);
+        }
+
+        th.sort-asc::after {
+            content: ' ▲';
+            font-size: 0.65rem;
+        }
+
+        th.sort-desc::after {
+            content: ' ▼';
+            font-size: 0.65rem;
+        }
+
+        td {
+            padding: 16px;
+            font-size: 0.9rem;
+            color: var(--text-principal);
+            border-bottom: 1px solid var(--bg-general);
+            vertical-align: top;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: rgba(245, 197, 24, 0.03);
+        }
+
+        .badge-axis {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: rgba(27, 79, 155, 0.1);
+            color: var(--info-secundario);
+        }
+
+        .status-container {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .dot-cumplido { background-color: var(--status-cumplido); color: var(--status-cumplido); }
+        .dot-seguimiento { background-color: var(--status-seguimiento); color: var(--status-seguimiento); }
+        .dot-alerta { background-color: var(--status-alerta); color: var(--status-alerta); }
+
+        /* Estilo para los Custom Tooltips de CSS / JS */
+        .tooltip-trigger {
+            cursor: help;
+            border-bottom: 1px dotted var(--text-secundario);
+        }
+
+        #tooltip {
+            position: absolute;
+            background: rgba(26, 26, 26, 0.95);
+            color: #FFFFFF;
+            padding: 10px 14px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            box-shadow: var(--shadow);
+            pointer-events: none;
+            display: none;
+            z-index: 1000;
+            max-width: 280px;
+        }
+
+        .tooltip-title {
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--accent);
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            .filter-container {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="title-group">
+            <h1>Proyecto Matriz Confianza</h1>
+            <p>Dashboard Estratégico de Gestión Reputacional MML — Semestre Julio - Diciembre 2026</p>
+        </div>
+        <div class="filter-container">
+            <span class="filter-label">Filtrar por Eje:</span>
+            <select id="axisFilter" class="filter-select">
+                <option value="all">Todos los Ejes</option>
+                <option value="Eje 1">Eje 1: Aseguramiento Criptográfico</option>
+                <option value="Eje 2">Eje 2: Sincronización Audiovisual</option>
+                <option value="Eje 3">Eje 3: Territorialización y Anclaje</option>
+            </select>
+        </div>
+    </header>
+
+    <div class="section-title">Indicadores de Impacto Semestral (Resumen KPI)</div>
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-title">Contenido Criptográfico</div>
+            <div class="kpi-value" id="kpi-cripto">0%</div>
+            <div class="kpi-meta">Piezas con estándar C2PA</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Validación Vecinal</div>
+            <div class="kpi-value" id="kpi-vecinal">0%</div>
+            <div class="kpi-meta">Proyectos con aval de bases</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Criterio Humano</div>
+            <div class="kpi-value" id="kpi-humano">0%</div>
+            <div class="kpi-meta">Interacciones sin Shadow AI</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Alertas Contenidas</div>
+            <div class="kpi-value" id="kpi-alertas">0</div>
+            <div class="kpi-meta">Crisis preventivamente disueltas</div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="section-title" style="margin-top:0;">Matriz Integral de Indicadores de Gestión</div>
+        <div class="table-container">
+            <table id="indicatorsTable">
+                <thead>
+                    <tr>
+                        <th onclick="sortTable(0)">Eje Estratégico</th>
+                        <th onclick="sortTable(1)">Indicador de Gestión</th>
+                        <th onclick="sortTable(2)">Variable de Medición</th>
+                        <th onclick="sortTable(3)">Modalidad</th>
+                        <th onclick="sortTable(4)">Frecuencia</th>
+                        <th onclick="sortTable(5)">Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="tooltip"></div>
+
+    <script>
+        // Datos maestros de los 15 indicadores integrales extraídos del framework estratégico
+        const indicatorsData = [
+            {
+                axis: "Eje 1",
+                name: "Porcentaje de contenido oficial con autenticación criptográfica activa",
+                variable: "Proporción de piezas de comunicación (videos, alertas, comunicados) firmados bajo la norma raíz C2PA.",
+                modality: "Auditoría técnica automatizada sobre servidores",
+                temp: "Mensual",
+                status: "cumplido",
+                statusText: "85% Activo",
+                tooltip: "Meta semestral: 80%. Superada gracias al despliegue temprano en la cuenta matriz para frenar ataques con deepfakes de los altos directivos."
+            },
+            {
+                axis: "Eje 1",
+                name: "Nivel de autenticidad percibida en la información técnica municipal",
+                variable: "Opinión y confianza del ciudadano digital respecto a la veracidad del contenido frente a manipulaciones sintéticas.",
+                modality: "Encuestas digitales estructuradas y Focus Groups",
+                temp: "Trimestral",
+                status: "seguimiento",
+                statusText: "Medio-Alto",
+                tooltip: "Último relevamiento muestra contención del escepticismo histórico en el segmento de 18-45 años tras la reducción de videos editados."
+            },
+            {
+                axis: "Eje 1",
+                name: "Porcentaje de interacciones ciudadanas resueltas con criterio humano directo",
+                variable: "Proporción de reclamos y consultas críticas resueltas con sensibilidad empática versus respuestas automatizadas nocivas (Shadow AI).",
+                modality: "Muestreo aleatorio y auditoría interna documental",
+                temp: "Mensual",
+                status: "seguimiento",
+                statusText: "72% Humano",
+                tooltip: "Monitoreo enfocado en erradicar el trabajo deficiente ('workslop') de soporte masivo generado de forma oculta en la corporación."
+            },
+            {
+                axis: "Eje 1",
+                name: "Cantidad de alertas tempranas críticas procesadas y contenidas en redes",
+                variable: "Volumen de anomalías algorítmicas e indignación coordinada en comentarios desactivadas preventivamente antes del aislamiento.",
+                modality: "Registros del software de escucha social activa",
+                temp: "Semanal",
+                status: "cumplido",
+                statusText: "42 Alertas",
+                tooltip: "Permite actuar en el terreno físico antes de que las plataformas comerciales masifiquen los reclamos viales y bloqueen las réplicas de la MML."
+            },
+            {
+                axis: "Eje 1",
+                name: "Índice de transparencia técnica y reputación documental institucional",
+                variable: "Evaluación estructural anual del ciudadano limeño sobre la rigurosidad física y gubernamental del portafolio municipal.",
+                modality: "Macroencuesta metropolitana integral de confianza",
+                temp: "Anual",
+                status: "seguimiento",
+                statusText: "Línea Base",
+                tooltip: "Medición de cierre proyectada para diciembre de 2026. Evalúa la herencia de legitimidad inversa frente al Gobierno Central."
+            },
+            {
+                axis: "Eje 2",
+                name: "Porcentaje de retención y enganche en transmisiones en directo sin cortes",
+                variable: "Permanencia de usuarios e interacciones constructivas de vecinos en el streaming de fiscalización (Live TV Municipal).",
+                modality: "Analítica nativa de plataformas de la MML",
+                temp: "Mensual",
+                status: "cumplido",
+                statusText: "48% Promedio",
+                tooltip: "Indicador crítico del Escenario Positivo 1. La contingencia y el error humano demuestran de manera física que la comuna está operando."
+            },
+            {
+                axis: "Eje 2",
+                name: "Nivel de satisfacción de la Generación X y Boomers con la información utilitaria",
+                variable: "Reconocimiento y utilidad percibida de guías de trámites, alertas de seguridad y desvíos de tráfico sin adornos estéticos.",
+                modality: "Encuestas telefónicas y sondeos en ventanilla",
+                temp: "Cuatrimestral",
+                status: "cumplido",
+                statusText: "Alto Respeto",
+                tooltip: "Evita la ruptura canónica con el público tradicional. Los adultos mayores validan positivamente la separación de los 'trends' o memes jóvenes."
+            },
+            {
+                axis: "Eje 2",
+                name: "Cantidad de interacciones horizontales orgánicas en contenidos dinámicos",
+                variable: "Volumen de contenidos compartidos de buena gana por la Generación Z y Millennials bajo el uso de ironía y humor local.",
+                modality: "Monitoreo cuantitativo e interacción en comentarios",
+                temp: "Quincenal",
+                status: "seguimiento",
+                statusText: "+15k Semanal",
+                tooltip: "Mide cómo el tono cercano disuelve la barrera de propaganda estatal, convirtiendo la fiscalización agresiva en co-creación satírica."
+            },
+            {
+                axis: "Eje 2",
+                name: "Nivel de efectividad percibida en la mitigación del caos vial informativo",
+                variable: "Criterio de conductores y peatones sobre la utilidad de las redes de la MML para evitar la fricción material en horas punta.",
+                modality: "Sondeos digitales georreferenciados en tiempo real",
+                temp: "Trimestral",
+                status: "alerta",
+                statusText: "Bajo en Vías Centrales",
+                tooltip: "Alerta en el sistema: Congestión física real en la Vía Expresa desborda la velocidad de actualización de las alertas de tráfico digitales."
+            },
+            {
+                axis: "Eje 2",
+                name: "Índice de legitimidad y cercanía en el ecosistema digital metropolitano",
+                variable: "Posicionamiento anual de las redes oficiales como canal directo de atención, alejado de la manipulación política.",
+                modality: "Estudio independiente de reputación corporativa",
+                temp: "Anual",
+                status: "seguimiento",
+                statusText: "Proyectado",
+                tooltip: "Determina si el ecosistema digital de la MML se indexa correctamente en los asistentes de IA globales de consumo directo para fines de 2026."
+            },
+            {
+                axis: "Eje 3",
+                name: "Cantidad de actores comunitarios incorporados como validadores de campo",
+                variable: "Número total de coordinadores vecinales y juntas que asumen un rol activo de auditoría humana no digitalizable.",
+                modality: "Registros de la Gerencia de Participación Vecinal",
+                temp: "Mensual",
+                status: "cumplido",
+                statusText: "148 Líderes",
+                tooltip: "Indicador clave del Escenario Positivo 2. Los dirigentes actúan como un 'hallmark' social firmando actas de obras en el terreno."
+            },
+            {
+                axis: "Eje 3",
+                name: "Nivel de respaldo comunitario visible en la sección de comentarios",
+                variable: "Actitud y defensa orgánica de vecinos frente a desinformaciones, validando que la MML está donde dice estar.",
+                modality: "Análisis cualitativo de sentimiento en comunidades",
+                temp: "Trimestral",
+                status: "seguimiento",
+                statusText: "68% Positivo",
+                tooltip: "Mide el contrapeso al 'algoritmo de la indignación'. El vecino real del distrito silencia los reclamos artificiales de cuentas externas."
+            },
+            {
+                axis: "Eje 3",
+                name: "Porcentaje de proyectos viales y servicios comunicados con validación vecinal previa",
+                variable: "Proporción de pautas sobre infraestructura que integran la firma o testimonio directo de comités locales en su lanzamiento.",
+                modality: "Revisión documental del catálogo de contenidos vs actas",
+                temp: "Mensual",
+                status: "cumplido",
+                statusText: "90% Integrado",
+                tooltip: "La regla de oro del contexto peruano: No se publica el avance del algoritmo o del plano de ingeniería sin mostrar el lazo social de base."
+            },
+            {
+                axis: "Eje 3",
+                name: "Cantidad de piezas comunicacionales co-creadas de forma descentralizada por distrito",
+                variable: "Volumen de reportes de campo y alertas de seguridad ciudadana producidas de forma conjunta con los 43 distritos de la provincia.",
+                modality: "Mapeo de publicaciones en canales descentralizados",
+                temp: "Mensual",
+                status: "seguimiento",
+                statusText: "210 Reportes",
+                tooltip: "Descentraliza la narrativa institucional y dota a la comuna del conocimiento situado específico que la inteligencia artificial no puede replicar."
+            },
+            {
+                axis: "Eje 3",
+                name: "Índice de confianza vecinal y validación social de la gestión de la ciudad",
+                variable: "Nivel anual de confianza colectiva depositada en la palabra y promesas digitales de la autoridad metropolitana.",
+                modality: "Encuesta anual dirigida a dirigentes e instituciones sociales",
+                temp: "Anual",
+                status: "seguimiento",
+                statusText: "En Proceso",
+                tooltip: "Evaluación macro de cierre para certificar si la fricción de la realidad en la calle fue absorbida positivamente por el anclaje comunitario."
+            }
+        ];
+
+        let currentSort = { column: -1, direction: 'asc' };
+
+        // Función para renderizar la tabla con filtros aplicados
+        function renderTable(filterAxis = "all") {
+            const tbody = document.getElementById("tableBody");
+            tbody.innerHTML = "";
+
+            const filteredData = indicatorsData.filter(item => {
+                return filterAxis === "all" || item.axis === filterAxis;
+            });
+
+            filteredData.forEach(item => {
+                const tr = document.createElement("tr");
+                
+                tr.innerHTML = `
+                    <td><span class="badge-axis">${item.axis}</span></td>
+                    <td><span class="tooltip-trigger" data-tooltip="${encodeURIComponent(item.tooltip)}">${item.name}</span></td>
+                    <td><span class="text-secundario" style="font-size:0.85rem;">${item.variable}</span></td>
+                    <td>${item.modality}</td>
+                    <td><strong>${item.temp}</strong></td>
+                    <td>
+                        <div class="status-container">
+                            <span class="status-dot dot-${item.status}"></span>
+                            <span>${item.statusText}</span>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            updateKPIs();
+            setupTooltipEvents();
+        }
+
+        // Función para actualizar dinámicamente las tarjetas KPI resumen superiores
+        function updateKPIs() {
+            document.getElementById("kpi-cripto").innerText = indicatorsData[0].statusText.split(" ")[0];
+            document.getElementById("kpi-vecinal").innerText = indicatorsData[12].statusText.split(" ")[0];
+            document.getElementById("kpi-humano").innerText = indicatorsData[2].statusText.split(" ")[0];
+            document.getElementById("kpi-alertas").innerText = indicatorsData[3].statusText.split(" ")[0];
+        }
+
+        // Lógica de ordenamiento de columnas de la tabla al hacer clic en los encabezados
+        function sortTable(columnIndex) {
+            const tableHeaders = document.querySelectorAll("th");
+            let direction = 'asc';
+
+            if (currentSort.column === columnIndex && currentSort.direction === 'asc') {
+                direction = 'desc';
+            }
+            currentSort = { column: columnIndex, direction: direction };
+
+            tableHeaders.forEach((th, idx) => {
+                th.classList.remove("sort-asc", "sort-desc");
+                if (idx === columnIndex) {
+                    th.classList.add(direction === 'asc' ? "sort-asc" : "sort-desc");
+                }
+            });
+
+            indicatorsData.sort((a, b) => {
+                let valA = getSortValue(a, columnIndex);
+                let valB = getSortValue(b, columnIndex);
+
+                if (valA < valB) return direction === 'asc' ? -1 : 1;
+                if (valA > valB) return direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+
+            const currentFilter = document.getElementById("axisFilter").value;
+            renderTable(currentFilter);
+        }
+
+        function getSortValue(item, index) {
+            switch(index) {
+                case 0: return item.axis;
+                case 1: return item.name;
+                case 2: return item.variable;
+                case 3: return item.modality;
+                case 4: return item.temp;
+                case 5: return item.status;
+                default: return "";
+            }
+        }
+
+        // Sistema de Tooltips interactivos inteligentes y contextuales con JavaScript puro
+        function setupTooltipEvents() {
+            const triggers = document.querySelectorAll(".tooltip-trigger");
+            const tooltipNode = document.getElementById("tooltip");
+
+            triggers.forEach(trigger => {
+                trigger.addEventListener("mouseenter", (e) => {
+                    const text = decodeURIComponent(e.target.getAttribute("data-tooltip"));
+                    tooltipNode.innerHTML = `<div class="tooltip-title">Análisis de Contexto / Impacto</div><div>${text}</div>`;
+                    tooltipNode.style.display = "block";
+                });
+
+                trigger.addEventListener("mousemove", (e) => {
+                    tooltipNode.style.left = (e.pageX + 15) + "px";
+                    tooltipNode.style.top = (e.pageY + 15) + "px";
+                });
+
+                trigger.addEventListener("mouseleave", () => {
+                    tooltipNode.style.display = "none";
+                });
+            });
+        }
+
+        // Inicialización y eventos de filtro de categorías de ejes estratégicos
+        document.getElementById("axisFilter").addEventListener("change", (e) => {
+            renderTable(e.target.value);
+        });
+
+        // Ejecución inicial al cargar el archivo HTML
+        window.onload = () => {
+            renderTable();
+        };
+    </script>
+</body>
+</html>
